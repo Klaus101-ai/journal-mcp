@@ -1,77 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="jl-title jl-desc">
-  <title id="jl-title">journal-mcp — append-only journal, passports and document index for agents</title>
-  <desc id="jl-desc">Header "journal-mcp" with the note "SQLite, stdio, triggers block UPDATE and DELETE". The promise "Every agent action, spec and decision in one append-only journal — so nothing drifts and context survives", the facts line "1,558 docs approximately 4.5M tokens kept out of context, 19 tools, 209 tests", a four card flow: append_record writes a record, a repeated call is deduplicated, doc_register stores a sha256 index row, doc_verify returns ok, drift or missing, and a footer: append-only by SQLite trigger; the demo ran on a temporary database.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="t d">
+  <title id="t">journal-mcp — Your agents forget. The notebook remembers.</title>
+  <desc id="d">A large open notebook bound with a glowing golden thread; each stitch is a record that stays. Text: journal-mcp, Your agents forget. The notebook remembers. One SQLite notebook: every step written down, nothing rewritten.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0B1220"/>
-      <stop offset="1" stop-color="#0F1A2C"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1122"/>
+      <stop offset="0.55" stop-color="#0D162B"/>
+      <stop offset="1" stop-color="#101D38"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6366F1" stop-opacity="0.34"/>
+      <stop offset="0.6" stop-color="#6366F1" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#6366F1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22345B"/>
+      <stop offset="1" stop-color="#182647"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#000000" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111D32"/>
+      <stop offset="1" stop-color="#0E1829"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <linearGradient id="thread" x1="722" y1="0" x2="872" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBBF24" stop-opacity="0.1"/>
+      <stop offset="0.55" stop-color="#FBBF24" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FBBF24" stop-opacity="1"/>
     </linearGradient>
   </defs>
 
-  <rect x="0" y="0" width="1280" height="400" fill="url(#bg)"/>
-  <rect x="0.5" y="0.5" width="1279" height="399" rx="20" fill="none" stroke="#26324A" stroke-width="1"/>
+  <rect width="1280" height="400" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="1279" height="399" rx="18" fill="none" stroke="#1E2C46"/>
 
-  <!-- header -->
-  <text x="56" y="64" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#E6EDF7" letter-spacing="-0.5">journal-mcp</text>
-  <rect x="252" y="42" width="286" height="28" rx="14" fill="#141E31" stroke="#27344C" stroke-width="1"/>
-  <text x="395" y="60" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#9FB0C7" text-anchor="middle">MCP journal &#183; passports &#183; document index</text>
-  <text x="1224" y="60" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#9FB0C7" text-anchor="end">SQLite &#183; stdio &#183; triggers block UPDATE and DELETE</text>
-
-  <!-- promise -->
-  <text x="56" y="114" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#E6EDF7" letter-spacing="-0.3">Every agent action, spec and decision in one append-only journal &#8212;</text>
-  <text x="56" y="144" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#E6EDF7" letter-spacing="-0.3">so nothing drifts and context survives</text>
-  <text x="56" y="168" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#9FB0C7">1,558 docs &#8776; 4.5M tokens kept out of context &#183; 19 tools &#183; 209 tests</text>
-
-  <!-- step labels -->
-  <text x="60" y="188" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#60A5FA" letter-spacing="1.2">1 &#183; APPEND</text>
-  <text x="366" y="188" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#60A5FA" letter-spacing="1.2">2 &#183; IDEMPOTENT</text>
-  <text x="672" y="188" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#60A5FA" letter-spacing="1.2">3 &#183; INDEX</text>
-  <text x="978" y="188" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#FBBF24" letter-spacing="1.2">4 &#183; VERIFY</text>
-
-  <!-- cards -->
-  <rect x="56" y="196" width="250" height="118" rx="12" fill="#141E31" stroke="#27344C" stroke-width="1"/>
-  <rect x="362" y="196" width="250" height="118" rx="12" fill="#141E31" stroke="#27344C" stroke-width="1"/>
-  <rect x="668" y="196" width="250" height="118" rx="12" fill="#141E31" stroke="#27344C" stroke-width="1"/>
-  <rect x="974" y="196" width="250" height="118" rx="12" fill="#141E31" stroke="#FBBF24" stroke-width="1" stroke-dasharray="5 4"/>
-
-  <!-- card 1: append -->
-  <text x="74" y="226" font-family="Consolas, 'Courier New', monospace" font-size="12.5" fill="#E6EDF7">append_record(...)</text>
-  <text x="74" y="248" font-family="Consolas, 'Courier New', monospace" font-size="12.5" fill="#E6EDF7">{&quot;id&quot;: 1, &quot;ts&quot;: &quot;&#8230;&quot;}</text>
-  <text x="74" y="270" font-family="Consolas, 'Courier New', monospace" font-size="12.5" fill="#60A5FA">&quot;deduplicated&quot;: false</text>
-  <text x="74" y="292" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#9FB0C7">one action &#8594; one record</text>
-
-  <!-- card 2: idempotent -->
-  <text x="380" y="226" font-family="Consolas, 'Courier New', monospace" font-size="12.5" fill="#E6EDF7">same call, same id</text>
-  <text x="380" y="248" font-family="Consolas, 'Courier New', monospace" font-size="12.5" fill="#E6EDF7">&quot;deduplicated&quot;: true</text>
-  <text x="380" y="270" font-family="Consolas, 'Courier New', monospace" font-size="12.5" fill="#60A5FA">id 1 &#8594; 1</text>
-  <text x="380" y="292" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#9FB0C7">900 s dedup window (server.py)</text>
-
-  <!-- card 3: index -->
-  <text x="686" y="226" font-family="Consolas, 'Courier New', monospace" font-size="12.5" fill="#E6EDF7">doc_register(path)</text>
-  <text x="686" y="248" font-family="Consolas, 'Courier New', monospace" font-size="12.5" fill="#E6EDF7">sha256 &#183; bytes &#183; lines</text>
-  <text x="686" y="270" font-family="Consolas, 'Courier New', monospace" font-size="12.5" fill="#60A5FA">index row = metadata</text>
-  <text x="686" y="292" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#9FB0C7">body stays on disk until needed</text>
-
-  <!-- card 4: verify -->
-  <text x="992" y="226" font-family="Consolas, 'Courier New', monospace" font-size="12.5" fill="#E6EDF7">doc_verify(path)</text>
-  <text x="992" y="248" font-family="Consolas, 'Courier New', monospace" font-size="12.5" fill="#E6EDF7">ok &#183; drift &#183; missing</text>
-  <text x="992" y="270" font-family="Consolas, 'Courier New', monospace" font-size="12.5" fill="#FBBF24">sha256 recomputed</text>
-  <text x="992" y="292" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#9FB0C7">mismatch is reported as drift</text>
-
-  <!-- arrows -->
-  <g stroke="#60A5FA" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M312 255 H322"/>
-    <path d="M316 248 L324 255 L316 262"/>
-    <path d="M618 255 H628"/>
-    <path d="M622 248 L630 255 L622 262"/>
-    <path d="M924 255 H934"/>
-    <path d="M928 248 L936 255 L928 262"/>
+  <!-- left: name, promise, one line -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="64" y="76" width="44" height="4" rx="2" fill="#8FA6FF"/>
+    <text x="64" y="116" font-size="27" font-weight="700" fill="#ECF2FC" letter-spacing="-0.4">journal-mcp</text>
+    <text x="64" y="141" font-size="12" fill="#8FA3BE" letter-spacing="2.2">PYTHON &#183; SQLITE &#183; MCP &#183; MIT</text>
+    <text x="64" y="211" font-size="35" font-weight="700" fill="#F4F8FF" letter-spacing="-0.8">Your agents forget.</text>
+    <text x="64" y="253" font-size="35" font-weight="700" fill="#9DB0FF" letter-spacing="-0.8">The notebook remembers.</text>
+    <text x="64" y="299" font-size="15" fill="#A3B4CC">One SQLite notebook: every step written down,</text>
+    <text x="64" y="321" font-size="15" fill="#A3B4CC">nothing rewritten.</text>
   </g>
 
-  <!-- cost note -->
-  <text x="56" y="342" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#C3D0E2">Cost of context: all 1,558 task documents &#8776; 4,523,262 tokens; their index rows &#8776; 192,022 tokens &#8212; 95.75% never enters the window.</text>
+  <!-- illustration: open notebook bound by a thread of records -->
+  <g>
+    <ellipse cx="620" cy="300" rx="430" ry="200" fill="url(#halo)"/>
 
-  <!-- footer -->
-  <text x="56" y="376" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#9FB0C7">Append-only by SQLite trigger &#8212; UPDATE and DELETE on records are refused; a repeated record returns the same id.</text>
-  <text x="1224" y="376" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#9FB0C7" text-anchor="end">Demo ran on a %TEMP% database &#183; live journal untouched</text>
+    <g transform="rotate(-3 880 205)">
+      <ellipse cx="880" cy="372" rx="262" ry="13" fill="#000000" opacity="0.5"/>
+      <rect x="594" y="44" width="572" height="320" rx="16" fill="url(#cover)" stroke="#2E4470"/>
+      <rect x="600" y="50" width="560" height="310" rx="11" fill="#0F1A2C" stroke="#26374F"/>
+      <rect x="608" y="58" width="264" height="292" rx="8" fill="url(#paper)" stroke="#25354E"/>
+      <rect x="888" y="58" width="264" height="292" rx="8" fill="url(#paper)" stroke="#25354E"/>
+      <rect x="872" y="58" width="16" height="292" fill="url(#spine)"/>
+
+      <g stroke="#21304A" stroke-width="1.4" stroke-linecap="round">
+        <path d="M624 96H856 M624 122H856 M624 148H856 M624 174H856 M624 200H856 M624 226H856 M624 252H856 M624 278H856 M624 304H856 M624 330H856"/>
+        <path d="M904 96H1136 M904 122H1136 M904 148H1136 M904 174H1136 M904 200H1136 M904 226H1136 M904 252H1136 M904 278H1136 M904 304H1136 M904 330H1136"/>
+      </g>
+
+      <!-- written, permanent lines -->
+      <g>
+        <rect x="624" y="91.5" width="176" height="9" rx="4.5" fill="#DCE7F8"/>
+        <rect x="624" y="143.5" width="214" height="9" rx="4.5" fill="#DCE7F8"/>
+        <rect x="624" y="195.5" width="132" height="9" rx="4.5" fill="#8FA6FF"/>
+        <rect x="624" y="273.5" width="190" height="9" rx="4.5" fill="#DCE7F8" opacity="0.45"/>
+        <rect x="904" y="91.5" width="150" height="9" rx="4.5" fill="#DCE7F8"/>
+        <rect x="904" y="117.5" width="206" height="9" rx="4.5" fill="#DCE7F8"/>
+        <rect x="904" y="169.5" width="124" height="9" rx="4.5" fill="#8FA6FF"/>
+        <rect x="904" y="247.5" width="168" height="9" rx="4.5" fill="#DCE7F8" opacity="0.45"/>
+      </g>
+
+      <!-- sealed: append-only -->
+      <g transform="rotate(-11 1122 310)" fill="none" stroke="#9DB0FF" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="1122" cy="310" r="28" stroke-width="3" opacity="0.9"/>
+        <path d="M1110 310l8 9 16-19" stroke-width="4"/>
+      </g>
+
+      <!-- golden thread stitched through the spine: one stitch = one record -->
+      <g stroke="#FBBF24" stroke-linecap="round">
+        <path d="M866 88L894 96 M866 124L894 132 M866 160L894 168 M866 196L894 204 M866 232L894 240 M866 268L894 276 M866 304L894 312 M866 340L894 348" stroke-width="11" opacity="0.22" filter="url(#glow)"/>
+        <path d="M866 88L894 96 M866 124L894 132 M866 160L894 168 M866 196L894 204 M866 232L894 240 M866 268L894 276 M866 304L894 312 M866 340L894 348" stroke-width="4.5"/>
+      </g>
+    </g>
+
+    <!-- the thread still flows out of the spine: the record is kept -->
+    <g stroke="url(#thread)" fill="none" stroke-linecap="round">
+      <path d="M872 352C852 372 818 382 786 384C764 385 744 383 726 379" stroke-width="2"/>
+      <path d="M872 352C852 372 818 382 786 384C764 385 744 383 726 379" stroke-width="6" stroke-dasharray="0.1 15"/>
+    </g>
+  </g>
 </svg>

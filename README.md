@@ -1,57 +1,43 @@
-**English** · [Russian](README.ru.md)
+**English** · [Русский](README.ru.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/gitshow/banner-dark.svg">
-  <img src="assets/gitshow/banner-light.svg" alt="journal-mcp — every agent action, spec and decision in one append-only journal: a four-step flow where append_record writes a record, the same call is deduplicated, doc_register stores a sha256 index row, and doc_verify returns ok, drift or missing" width="800">
+  <img src="assets/gitshow/banner-light.svg" alt="journal-mcp banner: an append-only journal, gated task passports and a document index in one SQLite notebook" width="800">
 </picture>
 
 # journal-mcp
 
-**Every agent action, spec and decision in one append-only journal — so nothing drifts and context survives**
+**Your agents forget. The notebook remembers.**
+
+One SQLite notebook: every step written down, nothing rewritten.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](requirements.txt)
-[![Tools: 19](https://img.shields.io/badge/tools-19-blue.svg)](#numbers)
+[![Tools: 20](https://img.shields.io/badge/tools-20-blue.svg)](#the-journal)
 
-One MCP server over SQLite: a journal, gated task passports and a document index. 19 tools, one dependency (`mcp<2`).
+![Real output of test_mcp_transport.py: five checks pass over a live stdio round trip against the server](assets/gitshow/demo.png)
 
-![journal-mcp terminal: measure_docs reports 1,558 documents, 4,523,262 tokens in the corpus against 192,022 tokens of index metadata — 95.75% saved; test_document_store shows doc_verify ok, drift and missing passing](assets/gitshow/demo.png)
+## Why a notebook
 
-## Why this exists
+An agent opens a session with an empty context. It needs to know what the last agent did, which decision the owner made, and whether the spec on disk still matches the one that was approved. Today it reads reports and specs again, or starts guessing.
 
-An agent starts every session with an empty context. To pick up the work it reads the same spec, the same passport and the same three reports it read yesterday. In one real workspace that habit adds up: 1,558 Markdown files across task folders, 21.5 MB, 188,959 lines, about 4,523,262 tokens. No context window holds that, so the agent reads a slice and guesses the rest.
+The journal answers those three questions with rows in SQLite. One row per action, one passport per task, one index row per document. The next session reads the row instead of the report, and nobody has to reconstruct why the work went one way.
 
-The reading is not the only cost. Nobody can say afterwards which decision came from the owner and which the agent inferred, because both leaked into the same prose.
-
-journal-mcp keeps the three things a task needs next to the work, in SQLite:
-
-- one journal row per action, with the task, the agent, the kind, the status and the source;
-- one passport per task, whose versions are immutable and whose gates carry the owner's decision as a verbatim quote;
-- one index row per document: path, task, kind, owner, status, sha256, bytes, lines.
-
-An index row costs about 123 tokens. Held as metadata, all 1,558 documents cost 192,022 tokens instead of 4,523,262, so 95.75% of the corpus never enters the window. On the live index the 13 registered documents inside task folders cost 1,374 tokens of metadata against 56,364 tokens of bodies, a 97.56% saving, measured on 13 November 2026.
-
-`doc_verify` closes the loop. It recomputes the hash of a file and answers `ok`, `drift`, `missing` or `unknown` from metadata alone, so an agent learns that a spec changed without pulling the spec back into context.
-
-Two more rules keep the history usable. `append_record` is idempotent for 900 seconds, so a retried batch returns the first id instead of a second row. A gate refuses to close without a non-empty quote from the owner, so the decision in the passport is the owner's words, not a summary of them.
-
-The bodies stay on disk. This is an index and a ledger, not a knowledge base.
+That record also settles attribution. A decision in the journal carries the owner's words as a quote; an agent's finding sits in a separate row with its own kind. The two no longer blur into the same prose.
 
 ## What you get
 
-- **A journal nobody can rewrite.** SQLite triggers refuse `UPDATE` and `DELETE` on `records` (`server.py:162-167`). The only write is a new row.
-- **Retries that do not duplicate.** The same call inside the 900 second window returns the first id with `deduplicated: true` (`server.py:139`, `server.py:185-200`). Records with `gate=1` or `gate=2` are never collapsed.
-- **A spec that cannot drift silently.** Every passport version carries a SHA256 of its eight sections; gate 1 and gate 2 need the owner's decision quoted word for word (`passport_store.py:775-800`).
-- **Document drift reported, body left alone.** `doc_verify` recomputes the file hash and compares it with the registered version (`document_store.py:664-709`).
-- **Three contours in one process.** 4 journal tools, 9 passport tools and 6 document tools share one SQLite folder (`server.py:489-537`, `passport_store.py:477-940`, `document_store.py:449-664`).
+- **Every step survives the session.** SQLite triggers refuse `UPDATE` and `DELETE` on `records`, so the only write is a new row (`server.py:174-179`).
+- **A retry does not write twice.** An identical `append_record` inside 900 seconds returns the first id with `deduplicated: true`; gate records are never collapsed (`server.py:151`, `server.py:405-415`).
+- **You resume from the last row, not the whole history.** `get_state` returns the task's current state, and `query_records` with `after_id` returns only what was written since the last visit (`server.py:624-641`).
+- **A decision stays in the owner's words.** Passport versions are immutable and carry a SHA256; gate 1 and gate 2 refuse to close without a non-empty quote (`passport_store.py:5`, `passport_store.py:785-796`).
+- **You learn that a document changed without opening it.** `doc_verify` hashes the file on disk, compares it with the registered SHA256 and answers `ok`, `drift`, `missing` or `unknown` (`document_store.py:664-712`).
 
 ## Quick start
 
 ```bash
-git clone <repo> ~/journal-mcp
-cd ~/journal-mcp
-pip install -r requirements.txt
-python server.py
+git clone https://github.com/Klaus101-ai/journal-mcp ~/journal-mcp && cd ~/journal-mcp
+pip install -r requirements.txt && python server.py
 ```
 
 The server speaks MCP over stdio and exits when the client disconnects. `mcp<2` is the only dependency (`requirements.txt:1`).
@@ -63,102 +49,89 @@ The server speaks MCP over stdio and exits when the client disconnects. `mcp<2` 
   "mcpServers": {
     "journal": {
       "command": "python",
-      "args": ["~/journal-mcp/server.py"],
+      "args": ["C:\\Users\\you\\journal-mcp\\server.py"],
       "env": {
-        "JOURNAL_DB": "~/journal-mcp/journal.db",
-        "PASSPORT_DB": "~/journal-mcp/passport.db",
-        "DOCUMENTS_DB": "~/journal-mcp/documents.db"
+        "JOURNAL_DB": "C:\\Users\\you\\journal-mcp\\journal.db",
+        "PASSPORT_DB": "C:\\Users\\you\\journal-mcp\\passport.db",
+        "DOCUMENTS_DB": "C:\\Users\\you\\journal-mcp\\documents.db",
+        "JOURNAL_ROLES": "C:\\Users\\you\\journal-mcp\\journal_roles.json"
       }
     }
   }
 }
 ```
 
-Each database has its own environment variable and its own default file name in the working folder: `JOURNAL_DB`, `PASSPORT_DB`, `DOCUMENTS_DB`. `JOURNAL_ROLES` points at the role whitelist, `PASSPORT_TASKS_ROOT` at the folder used for markdown export. All connections use `journal_mode=WAL` with `busy_timeout=5000` and two retries on `SQLITE_BUSY`.
+The paths are spelled out in full because nothing expands `~`: `server.py:47` reads `JOURNAL_DB` exactly as written, and no `*.py` in the folder calls `expanduser`. On POSIX use `/home/you/journal-mcp/server.py`; on Windows, `C:\\Users\\you\\journal-mcp\\server.py`.
+
+`JOURNAL_DB` points at the journal file, `PASSPORT_DB` and `DOCUMENTS_DB` at the two companion databases. All three default to files in the `.journal-mcp` folder of the home directory on the machine running the server (`server.py:46`, `passport_store.py:45`, `document_store.py:46`); set the variables when the data belongs elsewhere. `JOURNAL_ROLES` names the kind-to-agent whitelist; without it the server looks for `journal_roles.json` next to `server.py` and falls back to a built-in list (`server.py:56-136`). Connections run with `journal_mode=WAL` and `busy_timeout=5000` (`server.py:215-221`); a `SQLITE_BUSY` or `locked` error is retried, two attempts at most (`server.py:145`, `server.py:240-246`).
 
 ## The journal
 
-Four tools (`server.py:489-537`):
+Five tools keep the journal and answer questions about a task (`server.py:597-667`):
 
 | tool | takes | returns |
 |---|---|---|
-| `append_record` | `task, agent, kind, status, summary`, optional `ref, next, gate` | `{id, ts, deduplicated}`, always |
+| `append_record` | `task, agent, kind, status, summary`, optional `ref, next, gate` | `{id, ts, deduplicated}` |
 | `query_records` | `task`, optional `after_id, kind, limit` | `{records, has_more, next_after_id}` |
 | `get_state` | `task` | the last state row or `null` |
 | `set_state` | `task, agent, summary`, optional `ref` | `{task, updated_ts}` |
+| `tz_check` | a spec gate package as text | `{ok, missing, counter}` or a refusal with `reason` |
 
-Six kinds: `verdict`, `finding`, `fix`, `done`, `state`, `decision`. Three statuses: `ok`, `fail`, `not_checked`. Field limits: `summary` 350 characters, `next` 160, `ref` 600 (`server.py:130-132`). Errors name the field, the actual length and the limit.
+Six kinds: `verdict`, `finding`, `fix`, `done`, `state`, `decision`. Three statuses: `ok`, `fail`, `not_checked`. Field limits are `summary` 350 characters, `next` 160 and `ref` 600; an error names the field, the actual length and the limit (`server.py:142-144`).
 
-The whitelist `kind` to `agent` is checked by the server. Verdicts come from reviewers, `fix` and `done` from makers, `decision` from mode leads. The full list of 60 agents lives in [docs/roles.md](docs/roles.md).
+The server checks the kind-to-agent whitelist: verdicts come from reviewers, `fix` and `done` from the agent that did the work, `decision` from a mode lead. The matrix lives in [docs/roles.md](docs/roles.md).
 
-A gate is an event, not a state update: two identical `gate=1` writes produce two rows. A duplicate write and its insert run in one `BEGIN IMMEDIATE` transaction, so two processes writing the same record end with one row.
+A gate is an event, not a field update. Two `gate=1` writes produce two rows. Duplicate detection and the insert share one `BEGIN IMMEDIATE` transaction, so two processes writing the same record still leave one row (`server.py:227-236`).
+
+`tz_check` runs the gate-package checker before a reviewer sees the spec and returns `{ok, missing, counter}`; it is read-only and writes nothing (`server.py:655-667`). It needs Node.js and the gate-check script on the same machine: Node comes from `PATH` or `NODE_BIN`, the script from `TZ_CORE` or `.config/opencode/scripts/tz-pregate-core.mjs` in the home directory (`server.py:51-52`). With no Node.js it returns `{ok: false, reason: "node_not_found"}`. With Node.js but no script, the checker exits without JSON and the tool returns `{ok: false, reason: "core_output_invalid", code: 1}` (`server.py:563-580`).
 
 ## Passports
 
-Nine tools build a task passport: eight fixed sections, immutable versions, two gates (`passport_store.py:52-61`, `passport_store.py:477-940`).
+A passport is the task contract: eight fixed sections, immutable versions, two owner gates (`passport_store.py:50-61`).
 
-- `passport_create`, `passport_set_section`, `passport_set_sections` write; `passport_get`, `passport_status`, `passport_diff`, `passport_list`, `passport_export` read; `passport_gate` records a gate.
-- A version is frozen when written. Any edit creates a new version with a new SHA256, and the gate status does not carry over.
-- Status is `draft`, `gate1`, `gate2` or `rejected`. A rejected version is closed: a further gate on it is refused (`passport_store.py:100`).
-- Gate 1 requires all eight sections non-empty and a body of at most 120 lines. Gate 2 requires an approved gate 1 on the same version.
-- A passport belongs to a mode. Writing is limited to that mode's writer, gating to that mode's lead, and there are nine modes and 17 roles in total (`passport_store.py:72-90`). Passports created before the `mode` column existed are read as `mode-factory`.
+- `passport_create`, `passport_set_section` and `passport_set_sections` write. `passport_get`, `passport_status`, `passport_diff`, `passport_list` and `passport_export` read. `passport_gate` records a gate (`passport_store.py:974-984`).
+- A version freezes when written. Any edit creates a new version with a new SHA256, and the gate status does not carry over.
+- Status is `draft`, `gate1`, `gate2` or `rejected`. A rejected version is closed: the next gate on it is refused (`passport_store.py:17-20`).
+- Gate 1 needs all eight sections non-empty and a body of at most 120 lines. Gate 2 needs an approved gate 1 on the same version. The quote is required and capped at 2000 characters, the source at 300 (`passport_store.py:119-121`, `passport_store.py:785-796`).
+- A passport belongs to a mode: that mode's writer writes, that mode's lead gates. The mode table has 18 entries (`passport_store.py:73-94`).
 
-`passport_export` produces a markdown snapshot. The file writer accepts one path only, `tasks/<task>/passport.md` under `PASSPORT_TASKS_ROOT`; `..` is refused.
+`passport_export` builds a markdown snapshot for the chat only. A file argument is refused; the `path` and `agent` fields remain in the schema for compatibility.
 
 ## The document index
 
-Six tools carry document metadata while the bodies stay as files (`document_store.py:449-664`): `doc_register`, `doc_list`, `doc_status`, `doc_link`, `doc_set_status`, `doc_verify`.
+Six tools track documents while the bodies stay on disk (`document_store.py:735-742`): `doc_register`, `doc_list`, `doc_status`, `doc_link`, `doc_set_status`, `doc_verify`.
 
-- `doc_register` stores path, task, kind, owner, status and a SHA256 of the raw bytes. Registering unchanged content is a no-op with `deduplicated: true`.
-- Status is `draft`, `review`, `approved` or `superseded`. Allowed moves are `draft → review`, `review → approved` (only by an agent from the `verdict` list), `review → draft`, and `superseded` from any of `draft`, `review` or `approved` (`document_store.py:57-67`).
-- A new version of an `approved` or `superseded` document returns it to `draft`, because the approved revision is now stale (`document_store.py:440-446`).
-- `versions` and `links` are append-only: four triggers refuse `UPDATE` and `DELETE` (`document_store.py:112-121`).
-- `doc_link` checks the journal id against the journal database and fails closed when that database is unreachable.
+- `doc_register` stores path, task, kind, owner, status and the SHA256 of the raw bytes. Registering unchanged content is a no-op with `deduplicated: true`.
+- Status is `draft`, `review`, `approved` or `superseded`, with fixed transitions (`document_store.py:57-68`); the `review→approved` step is refused unless the agent sits in the `verdict` list (`document_store.py:374-379`, called at `document_store.py:645-646`).
+- A new version of an `approved` document returns it to `draft`, because the approved revision is now stale.
+- `versions` and `links` are append-only: triggers refuse `UPDATE` and `DELETE` (`document_store.py:112-121`).
+- `doc_link` checks the journal id against the journal database and fails closed when that database is unreachable (`document_store.py:715-732`).
 
-`doc_verify` with a path returns `{path, status, expected_sha8, actual_sha8}`. Without a path it returns a summary over the documents in `draft`, `review` and `approved`, leaving `superseded` out: `{checked, count, ok, drift, missing, unknown}`.
+`doc_verify` with a path returns `{path, status, expected_sha8, actual_sha8}`. Without a path it summarises every document outside `superseded`: `{checked, count, ok, drift, missing, unknown}` (`document_store.py:664-691`).
 
-Roles come from the same whitelist. `owner` and `agent` are declared by the caller; the server checks membership, not identity. A missing role file blocks role-bound calls and leaves `doc_list`, `doc_status` and `doc_verify` working.
+Roles come from the same whitelist. `owner` and `agent` are declared by the caller, and the server checks membership, not identity. A missing roles file blocks role-bound calls; `doc_list`, `doc_status` and `doc_verify` keep working.
 
-## Numbers
+## Scope
 
-| what | value | where |
-|---|---|---|
-| MCP tools | 19 (4 journal, 9 passport, 6 document) | `server.py:489-537`, `passport_store.py:477-940`, `document_store.py:449-664` |
-| record kinds | 6 | `server.py:50-51` |
-| agents in the whitelist | 60 | `journal_roles.json:3-153` |
-| passport modes / passport roles / sections | 9 / 17 / 8 | `passport_store.py:52-90` |
-| field limits | summary 350, next 160, ref 600 | `server.py:130-132` |
-| dedup window | 900 s | `server.py:139` |
-| task corpus measured | 1,558 files, 21.5 MB, 188,959 lines, 4,523,262 tokens | measured 13 Nov 2026 |
-| index row | 493 characters, about 123 tokens | measured 13 Nov 2026 |
-| corpus as metadata | 192,022 tokens, 95.75% less than the bodies | measured 13 Nov 2026 |
-| checks | 209 (64 passport, 50 document, 84 journal, 5 transport, 6 validation) | measured 13 Nov 2026 |
+The server runs locally over stdio, on one machine, over one SQLite folder. That boundary decides what it fits:
 
-The token figure is an estimate, `ASCII characters / 4 + other characters / 3`. It is deliberately rough: a real tokenizer will land within tens of percent, while the ratio between a body and its metadata row stays stable.
-
-## Roles
-
-The whitelist, the passport writer and lead for each of the nine modes, and the agent to kind matrix for all 60 agents: [docs/roles.md](docs/roles.md).
+- One writer at a time. SQLite serialises writes, with two retries and a five second busy timeout; that is the ceiling.
+- Trusted callers. Roles are declarations, not authentication. Put the server behind your own access control.
+- Lookup by task, kind and `after_id`. Searching inside record text is not implemented yet; `query_records` filters on the task and the kind (`server.py:624-635`).
+- No exact token accounting. Any token figure you compute from the index is an estimate.
 
 ## Tests
 
 ```bash
 python -m py_compile server.py passport_store.py document_store.py
-python -X utf8 test_passport_store.py     # 64 checks
-python -X utf8 test_document_store.py     # 50 checks
-python -X utf8 test_journal.py            # 84 checks
-python -X utf8 test_mcp_transport.py      # 5 checks, real stdio round trip
-python -m unittest -v test_server_validation  # 6 checks
+python -X utf8 test_passport_store.py
+python -X utf8 test_document_store.py
+python -X utf8 test_journal.py
+python -X utf8 test_mcp_transport.py
+python -m unittest -v test_server_validation
 ```
 
-209 checks, all passing on Python 3.12 on 13 November 2026. Every test uses a temporary database and leaves the live journal untouched.
-
-## When not to use it
-
-- One short session with nothing to recall. There is no history to keep.
-- Several teams writing one file at the same time. SQLite serialises writes, with two retries and a five second busy timeout, and that is the limit.
-- Untrusted callers. Roles are declarations, not authentication; put the server behind your own access control.
-- Exact token accounting. The numbers above come from a character estimate, not from a tokenizer.
+`test_mcp_transport.py` opens a real stdio connection to the server and checks the response shape end to end. Every test file builds a temporary database and leaves the live journal untouched. Python 3.12 runs the suite.
 
 ## License
 
